@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cultivex – System Architecture | Conference Paper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --card: #1a2235;
+      --border: #2a3a55;
+      --accent1: #3b82f6;
+      --accent2: #06b6d4;
+      --accent3: #8b5cf6;
+      --accent4: #10b981;
+      --accent5: #f59e0b;
+      --accent6: #ef4444;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --glow: rgba(59,130,246,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0d1b2e 0%, #132040 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 48px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo-badge {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 24px rgba(59,130,246,0.4);
+    }
+
+    header h1 {
+      font-size: 1.9rem; font-weight: 800;
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--text-muted); font-size: 0.9rem; margin-top: 3px;
+    }
+
+    .conference-badge {
+      margin-left: auto;
+      background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(59,130,246,0.2));
+      border: 1px solid rgba(139,92,246,0.4);
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-size: 0.8rem;
+      color: #c4b5fd;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── MAIN ── */
+    main { max-width: 1300px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    .section-title {
+      font-size: 1.3rem; font-weight: 700;
+      color: var(--accent2);
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: block; width: 4px; height: 22px;
+      background: linear-gradient(180deg, var(--accent1), var(--accent2));
+      border-radius: 4px;
+    }
+
+    /* ── ARCHITECTURE SVG CARD ── */
+    .arch-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 40px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(59,130,246,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arch-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3), var(--accent4));
+    }
+
+    .arch-svg { width: 100%; height: auto; display: block; }
+
+    /* ── LAYERS EXPLANATION ── */
+    .layers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .layer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .layer-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+
+    .layer-card .stripe {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; border-radius: 4px 0 0 4px;
+    }
+
+    .layer-num {
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .layer-card h3 {
+      font-size: 1rem; font-weight: 700; margin-bottom: 10px;
+    }
+
+    .layer-card p {
+      font-size: 0.875rem; color: var(--text-muted); line-height: 1.7;
+    }
+
+    .layer-card ul {
+      margin-top: 10px; padding-left: 16px;
+      font-size: 0.85rem; color: var(--text-muted); line-height: 1.9;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      margin: 2px 2px 2px 0;
+    }
+
+    /* ── DATA FLOW ── */
+    .flow-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 40px;
+    }
+
+    .flow-steps {
+      display: flex; align-items: stretch;
+      gap: 0; flex-wrap: wrap; margin-top: 20px;
+    }
+
+    .flow-step {
+      flex: 1; min-width: 140px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step + .flow-step::before {
+      content: '→';
+      position: absolute; left: -18px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent2); font-size: 1.2rem; font-weight: 700;
+    }
+
+    .flow-step .step-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .flow-step .step-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .flow-step .step-name { font-size: 0.85rem; font-weight: 700; margin-top: 4px; }
+
+    /* ── TECH TABLE ── */
+    .tech-table-wrap {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; margin-bottom: 40px;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: rgba(59,130,246,0.12);
+      padding: 14px 20px; text-align: left;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.8px; text-transform: uppercase;
+      color: var(--accent1); border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 13px 20px; font-size: 0.875rem;
+      border-bottom: 1px solid rgba(42,58,85,0.5);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .tech-badge {
+      display: inline-block; padding: 3px 9px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 600; margin: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* COLORS */
+    .c-blue  { color: #60a5fa; }
+    .c-cyan  { color: #22d3ee; }
+    .c-green { color: #34d399; }
+    .c-purple{ color: #c084fc; }
+    .c-amber { color: #fbbf24; }
+    .c-red   { color: #f87171; }
+
+    .bg-blue  { background: rgba(59,130,246,0.15); color: #93c5fd; }
+    .bg-cyan  { background: rgba(6,182,212,0.15);  color: #67e8f9; }
+    .bg-green { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .bg-purple{ background: rgba(139,92,246,0.15); color: #d8b4fe; }
+    .bg-amber { background: rgba(245,158,11,0.15); color: #fde68a; }
+    .bg-red   { background: rgba(239,68,68,0.15);  color: #fca5a5; }
+
+    /* ── UPLOAD HIGHLIGHT ── */
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(59,130,246,0.1));
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 40px;
+      position: relative; overflow: hidden;
+    }
+
+    .highlight-box::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+    }
+
+    .highlight-box h3 {
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;
+      color: #c4b5fd;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+
+    .pipeline-step {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 10px; padding: 14px 12px; text-align: center;
+    }
+
+    .pipeline-step .ps-num {
+      font-size: 0.7rem; font-weight: 700; color: #8b5cf6;
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px;
+    }
+
+    .pipeline-step .ps-title { font-size: 0.85rem; font-weight: 600; }
+    .pipeline-step .ps-desc  { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+    footer {
+      text-align: center; padding: 28px;
+      color: var(--text-muted); font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Print button */
+    .btn-print {
+      position: fixed; bottom: 32px; right: 32px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: white; border: none; border-radius: 50px;
+      padding: 12px 24px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(59,130,246,0.4);
+      font-family: 'Inter', sans-serif;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-print:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(59,130,246,0.5); }
+
+    @media print {
+      body { background: white; color: black; }
+      .btn-print { display: none; }
+      .arch-card, .layer-card, .flow-card, .tech-table-wrap, .highlight-box { background: white; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-badge">🌿</div>
+  <div>
+    <h1>Cultivex – Smart Farming System</h1>
+    <p>System Architecture &amp; Design | Conference Paper Reference</p>
+  </div>
+  <div class="conference-badge">📄 Conference Paper Ready</div>
+</header>
+
+<main>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 1 – ARCHITECTURE DIAGRAM (SVG)
+  ══════════════════════════════════════════════ -->
+  <div class="section-title" style="margin-top:8px;">System Architecture Diagram</div>
+
+  <div class="arch-card">
+    <svg class="arch-svg" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg" font-family="Inter,sans-serif">
+
+      <!-- Background -->
+      <rect width="1200" height="720" fill="#0a0e1a"/>
+
+      <!-- ─── LAYER BANDS ─── -->
+      <!-- L1 Frontend -->
+      <rect x="20" y="18" width="1160" height="105" rx="12" fill="rgba(59,130,246,0.07)" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="35" y="36" font-size="10" font-weight="700" fill="#60a5fa" letter-spacing="1.5">LAYER 1 – PRESENTATION (React.js Frontend)</text>
+
+      <!-- L2 API -->
+      <rect x="20" y="140" width="1160" height="80" rx="12" fill="rgba(6,182,212,0.07)" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="35" y="158" font-size="10" font-weight="700" fill="#22d3ee" letter-spacing="1.5">LAYER 2 – API GATEWAY (FastAPI)</text>
+
+      <!-- L3 Services -->
+      <rect x="20" y="238" width="1160" height="105" rx="12" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="35" y="256" font-size="10" font-weight="700" fill="#34d399" letter-spacing="1.5">LAYER 3 – BUSINESS LOGIC / SERVICES</text>
+
+      <!-- L4 AI/ML -->
+      <rect x="20" y="360" width="1160" height="105" rx="12" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="35" y="378" font-size="10" font-weight="700" fill="#c084fc" letter-spacing="1.5">LAYER 4 – AI / ML CORE</text>
+
+      <!-- L5 Data -->
+      <rect x="20" y="482" width="1160" height="105" rx="12" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6,3"/>
+      <text x="35" y="500" font-size="10" font-weight="700" fill="#fbbf24" letter-spacing="1.5">LAYER 5 – DATA &amp; EXTERNAL SERVICES</text>
+
+      <!-- ─── L1: FRONTEND MODULES ─── -->
+      <!-- Dashboard -->
+      <rect x="38" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="97" y="68" text-anchor="middle" font-size="18">📊</text>
+      <text x="97" y="86" text-anchor="middle" font-size="9" font-weight="600" fill="#94a3b8">Dashboard</text>
+      <text x="97" y="100" text-anchor="middle" font-size="8" fill="#64748b">Farm Overview</text>
+
+      <!-- Crop Rec -->
+      <rect x="175" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="234" y="68" text-anchor="middle" font-size="18">🌾</text>
+      <text x="234" y="86" text-anchor="middle" font-size="9" font-weight="600" fill="#94a3b8">Crop Recommend</text>
+      <text x="234" y="100" text-anchor="middle" font-size="8" fill="#64748b">ML Prediction</text>
+
+      <!-- Disease -->
+      <rect x="312" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#ef4444" stroke-width="2"/>
+      <text x="371" y="68" text-anchor="middle" font-size="18">🔬</text>
+      <text x="371" y="86" text-anchor="middle" font-size="9" font-weight="700" fill="#f87171">Disease Detect</text>
+      <text x="371" y="100" text-anchor="middle" font-size="8" fill="#64748b">📷 Image Upload</text>
+
+      <!-- Weather -->
+      <rect x="449" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="508" y="68" text-anchor="middle" font-size="18">🌤️</text>
+      <text x="508" y="86" text-anchor="middle" font-size="9" font-weight="600" fill="#94a3b8">Weather Analysis</text>
+      <text x="508" y="100" text-anchor="middle" font-size="8" fill="#64748b">Live Forecast</text>
+
+      <!-- Market -->
+      <rect x="586" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="645" y="68" text-anchor="middle" font-size="18">📈</text>
+      <text x="645" y="86" text-anchor="middle" font-size="9" font-weight="600" fill="#94a3b8">Market Prices</text>
+      <text x="645" y="100" text-anchor="middle" font-size="8" fill="#64748b">Mandi Rates</text>
+
+      <!-- Ledger -->
+      <rect x="723" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="782" y="68" text-anchor="middle" font-size="18">📋</text>
+      <text x="782" y="86" text-anchor="middle" font-size="9" font-weight="600" fill="#94a3b8">Farm Ledger</text>
+      <text x="782" y="100" text-anchor="middle" font-size="8" fill="#64748b">Financial Logs</text>
+
+      <!-- AI Chat -->
+      <rect x="860" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="919" y="68" text-anchor="middle" font-size="18">🤖</text>
+      <text x="919" y="86" text-anchor="middle" font-size="9" font-weight="600" fill="#94a3b8">AI Chatbot</text>
+      <text x="919" y="100" text-anchor="middle" font-size="8" fill="#64748b">Multilingual</text>
+
+      <!-- Analytics -->
+      <rect x="997" y="44" width="118" height="66" rx="8" fill="#1a2235" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="1056" y="68" text-anchor="middle" font-size="18">📉</text>
+      <text x="1056" y="86" text-anchor="middle" font-size="9" font-weight="600" fill="#94a3b8">Analytics</text>
+      <text x="1056" y="100" text-anchor="middle" font-size="8" fill="#64748b">Soil Moisture</text>
+
+      <!-- ─── DOWN ARROWS L1→L2 ─── -->
+      <line x1="600" y1="124" x2="600" y2="138" stroke="#06b6d4" stroke-width="2" marker-end="url(#arr-cyan)"/>
+      <text x="600" y="134" text-anchor="middle" font-size="8" fill="#67e8f9">HTTP REST</text>
+
+      <!-- ─── L2: API GATEWAY ─── -->
+      <!-- endpoints row -->
+      <g>
+        <rect x="38" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="83" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/auth</text>
+        <text x="83" y="196" text-anchor="middle" font-size="7" fill="#64748b">JWT Login</text>
+
+        <rect x="145" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="190" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/crop</text>
+        <text x="190" y="196" text-anchor="middle" font-size="7" fill="#64748b">Recommend</text>
+
+        <rect x="252" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#ef4444" stroke-width="1.5"/>
+        <text x="297" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#f87171">/disease</text>
+        <text x="297" y="196" text-anchor="middle" font-size="7" fill="#64748b">Image POST</text>
+
+        <rect x="359" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="404" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/weather</text>
+        <text x="404" y="196" text-anchor="middle" font-size="7" fill="#64748b">Live Data</text>
+
+        <rect x="466" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="511" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/market</text>
+        <text x="511" y="196" text-anchor="middle" font-size="7" fill="#64748b">Mandi Price</text>
+
+        <rect x="573" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="618" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/ledger</text>
+        <text x="618" y="196" text-anchor="middle" font-size="7" fill="#64748b">CRUD Ops</text>
+
+        <rect x="680" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="725" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/chat</text>
+        <text x="725" y="196" text-anchor="middle" font-size="7" fill="#64748b">Async Gemini</text>
+
+        <rect x="787" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="832" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/analytics</text>
+        <text x="832" y="196" text-anchor="middle" font-size="7" fill="#64748b">Aggregation</text>
+
+        <rect x="894" y="162" width="90" height="44" rx="6" fill="#132040" stroke="#06b6d4" stroke-width="1"/>
+        <text x="939" y="181" text-anchor="middle" font-size="8" font-weight="700" fill="#22d3ee">/soil</text>
+        <text x="939" y="196" text-anchor="middle" font-size="7" fill="#64748b">Sensor Data</text>
+
+        <rect x="1001" y="162" width="160" height="44" rx="6" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1"/>
+        <text x="1081" y="178" text-anchor="middle" font-size="8" font-weight="700" fill="#60a5fa">FastAPI v0.100+</text>
+        <text x="1081" y="193" text-anchor="middle" font-size="7" fill="#64748b">Pydantic • uvicorn • JWT Auth</text>
+      </g>
+
+      <!-- ─── ARROWS L2→L3 ─── -->
+      <line x1="600" y1="216" x2="600" y2="236" stroke="#10b981" stroke-width="2" marker-end="url(#arr-green)"/>
+
+      <!-- ─── L3: SERVICES ─── -->
+      <rect x="38" y="264" width="190" height="66" rx="8" fill="#1a2235" stroke="#10b981" stroke-width="1.5"/>
+      <text x="133" y="288" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399">🌾 Crop Service</text>
+      <text x="133" y="304" text-anchor="middle" font-size="8" fill="#64748b">sklearn Pipeline</text>
+      <text x="133" y="318" text-anchor="middle" font-size="8" fill="#64748b">N, P, K, pH, Rainfall</text>
+
+      <rect x="248" y="264" width="190" height="66" rx="8" fill="#1a2235" stroke="#ef4444" stroke-width="2"/>
+      <text x="343" y="288" text-anchor="middle" font-size="10" font-weight="700" fill="#f87171">🔬 Disease Service</text>
+      <text x="343" y="304" text-anchor="middle" font-size="8" fill="#64748b">Image Upload → Preprocess</text>
+      <text x="343" y="318" text-anchor="middle" font-size="8" fill="#64748b">→ CNN Inference</text>
+
+      <rect x="458" y="264" width="190" height="66" rx="8" fill="#1a2235" stroke="#10b981" stroke-width="1.5"/>
+      <text x="553" y="288" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399">🌤️ Weather Service</text>
+      <text x="553" y="304" text-anchor="middle" font-size="8" fill="#64748b">OpenWeatherMap API</text>
+      <text x="553" y="318" text-anchor="middle" font-size="8" fill="#64748b">Temp, Humidity, Rain</text>
+
+      <rect x="668" y="264" width="190" height="66" rx="8" fill="#1a2235" stroke="#10b981" stroke-width="1.5"/>
+      <text x="763" y="288" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399">📈 Market Service</text>
+      <text x="763" y="304" text-anchor="middle" font-size="8" fill="#64748b">Mandi Price API (OGD)</text>
+      <text x="763" y="318" text-anchor="middle" font-size="8" fill="#64748b">Crop Prices by District</text>
+
+      <rect x="878" y="264" width="190" height="66" rx="8" fill="#1a2235" stroke="#10b981" stroke-width="1.5"/>
+      <text x="973" y="288" text-anchor="middle" font-size="10" font-weight="700" fill="#34d399">🤖 Chat Service</text>
+      <text x="973" y="304" text-anchor="middle" font-size="8" fill="#64748b">Google Gemini API</text>
+      <text x="973" y="318" text-anchor="middle" font-size="8" fill="#64748b">EN/TA/HI/TE Multilingual</text>
+
+      <!-- ─── ARROWS L3→L4 ─── -->
+      <line x1="420" y1="334" x2="420" y2="358" stroke="#8b5cf6" stroke-width="2" marker-end="url(#arr-purple)"/>
+
+      <!-- ─── L4: AI/ML CORE ─── -->
+      <rect x="38" y="386" width="330" height="65" rx="8" fill="#1a2235" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="203" y="408" text-anchor="middle" font-size="11" font-weight="700" fill="#c084fc">🧠 Random Forest Classifier</text>
+      <text x="203" y="424" text-anchor="middle" font-size="8" fill="#64748b">Crop Recommendation Model</text>
+      <text x="203" y="440" text-anchor="middle" font-size="8" fill="#64748b">crop_recommendation_pipeline_v2.pkl • 22 Crop Classes • 97%+ Accuracy</text>
+
+      <rect x="392" y="386" width="330" height="65" rx="8" fill="#1a2235" stroke="#ef4444" stroke-width="2"/>
+      <text x="557" y="408" text-anchor="middle" font-size="11" font-weight="700" fill="#f87171">🔬 CNN Disease Detection</text>
+      <text x="557" y="424" text-anchor="middle" font-size="8" fill="#64748b">Plant Disease Recognition Model</text>
+      <text x="557" y="440" text-anchor="middle" font-size="8" fill="#64748b">plant_disease_model_fixed.keras • 38 Disease Classes • TensorFlow/Keras</text>
+
+      <rect x="746" y="386" width="330" height="65" rx="8" fill="#1a2235" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="911" y="408" text-anchor="middle" font-size="11" font-weight="700" fill="#c084fc">💬 Google Gemini LLM</text>
+      <text x="911" y="424" text-anchor="middle" font-size="8" fill="#64748b">Multilingual Agricultural Advisory</text>
+      <text x="911" y="440" text-anchor="middle" font-size="8" fill="#64748b">Gemini API • Context-Aware Chat • 4 Languages</text>
+
+      <!-- ─── ARROWS L4→L5 ─── -->
+      <line x1="600" y1="454" x2="600" y2="480" stroke="#f59e0b" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+      <!-- ─── L5: DATA & EXTERNAL SERVICES ─── -->
+      <rect x="38" y="508" width="220" height="65" rx="8" fill="#1a2235" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="148" y="530" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24">🗄️ SQLite Database</text>
+      <text x="148" y="547" text-anchor="middle" font-size="8" fill="#64748b">Users • Predictions • Ledger</text>
+      <text x="148" y="562" text-anchor="middle" font-size="8" fill="#64748b">SQLAlchemy ORM • cultivex.db</text>
+
+      <rect x="280" y="508" width="230" height="65" rx="8" fill="#1a2235" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="395" y="530" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24">🌤️ OpenWeatherMap</text>
+      <text x="395" y="547" text-anchor="middle" font-size="8" fill="#64748b">Weather Data REST API</text>
+      <text x="395" y="562" text-anchor="middle" font-size="8" fill="#64748b">Current + 5-day Forecast</text>
+
+      <rect x="532" y="508" width="230" height="65" rx="8" fill="#1a2235" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="647" y="530" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24">📊 Open Govt. Data (OGD)</text>
+      <text x="647" y="547" text-anchor="middle" font-size="8" fill="#64748b">India Mandi Price API</text>
+      <text x="647" y="562" text-anchor="middle" font-size="8" fill="#64748b">Real-time Commodity Prices</text>
+
+      <rect x="784" y="508" width="230" height="65" rx="8" fill="#1a2235" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="899" y="530" text-anchor="middle" font-size="11" font-weight="700" fill="#fbbf24">🤖 Google Gemini API</text>
+      <text x="899" y="547" text-anchor="middle" font-size="8" fill="#64748b">LLM Inference Endpoint</text>
+      <text x="899" y="562" text-anchor="middle" font-size="8" fill="#64748b">google-generativeai SDK</text>
+
+      <!-- Legend -->
+      <rect x="38" y="598" width="1120" height="104" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <text x="598" y="617" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8" letter-spacing="1">LEGEND</text>
+
+      <rect x="70" y="630" width="12" height="12" rx="2" fill="rgba(59,130,246,0.25)" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="90" y="641" font-size="9" fill="#94a3b8">Frontend Module</text>
+
+      <rect x="210" y="630" width="12" height="12" rx="2" fill="rgba(6,182,212,0.25)" stroke="#06b6d4" stroke-width="1.5"/>
+      <text x="230" y="641" font-size="9" fill="#94a3b8">API Endpoint</text>
+
+      <rect x="340" y="630" width="12" height="12" rx="2" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="1.5"/>
+      <text x="360" y="641" font-size="9" fill="#94a3b8">Service Layer</text>
+
+      <rect x="460" y="630" width="12" height="12" rx="2" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="480" y="641" font-size="9" fill="#94a3b8">AI / ML Model</text>
+
+      <rect x="580" y="630" width="12" height="12" rx="2" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="600" y="641" font-size="9" fill="#94a3b8">Data / External API</text>
+
+      <rect x="730" y="630" width="12" height="12" rx="2" fill="rgba(239,68,68,0.25)" stroke="#ef4444" stroke-width="2"/>
+      <text x="750" y="641" font-size="9" fill="#f87171">★ Image Upload Path (Key Feature)</text>
+
+      <!-- Marker defs -->
+      <defs>
+        <marker id="arr-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#06b6d4"/>
+        </marker>
+        <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#10b981"/>
+        </marker>
+        <marker id="arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b5cf6"/>
+        </marker>
+        <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 2 – LAYER EXPLANATIONS
+  ══════════════════════════════════════════════ -->
+  <div class="section-title">Architecture Layer Explanations</div>
+
+  <div class="layers-grid">
+
+    <!-- L1 Frontend -->
+    <div class="layer-card">
+      <div class="stripe" style="background: linear-gradient(180deg,#3b82f6,#06b6d4);"></div>
+      <div class="layer-num c-blue">Layer 1</div>
+      <h3 class="c-blue">Presentation Layer — React.js Frontend</h3>
+      <p>A Single Page Application (SPA) built with <strong>React 18 + Vite</strong>, implementing a dark-themed modern UI. It communicates with the backend exclusively via REST API calls using <code>axios</code>.</p>
+      <ul>
+        <li><strong>Dashboard</strong> – Overview of farm status, recent predictions, quick stats</li>
+        <li><strong>Crop Recommendation</strong> – Input soil params → ML-based crop suggestion</li>
+        <li><strong>Disease Detection</strong> ★ – <em>Image upload UI for plant leaf photos</em></li>
+        <li><strong>Weather Analysis</strong> – 5-day live forecast with charts</li>
+        <li><strong>Market Prices</strong> – Real-time mandi (wholesale market) rates</li>
+        <li><strong>Farm Ledger</strong> – Income/expense tracker with CRUD</li>
+        <li><strong>AI Chatbot</strong> – Voice-enabled multilingual chat (EN/TA/HI/TE)</li>
+        <li><strong>Analytics</strong> – Prediction history and soil moisture trends</li>
+      </ul>
+      <div style="margin-top:12px;">
+        <span class="tag bg-blue">React 18</span>
+        <span class="tag bg-blue">Vite</span>
+        <span class="tag bg-blue">Axios</span>
+        <span class="tag bg-blue">Zustand</span>
+        <span class="tag bg-blue">Recharts</span>
+        <span class="tag bg-blue">React Router v6</span>
+      </div>
+    </div>
+
+    <!-- L2 API Gateway -->
+    <div class="layer-card">
+      <div class="stripe" style="background: linear-gradient(180deg,#06b6d4,#10b981);"></div>
+      <div class="layer-num c-cyan">Layer 2</div>
+      <h3 class="c-cyan">API Gateway — FastAPI</h3>
+      <p><strong>FastAPI</strong> serves as the centralized API gateway with automatic OpenAPI documentation. It handles authentication, request validation via <strong>Pydantic schemas</strong>, and routes requests to appropriate services.</p>
+      <ul>
+        <li><code>/auth</code> — JWT-based user registration &amp; login</li>
+        <li><code>/crop</code> — POST soil features → crop recommendation</li>
+        <li><code>/disease</code> — POST multipart/form-data image → disease result</li>
+        <li><code>/weather</code> — GET live weather by location</li>
+        <li><code>/market</code> — GET commodity prices by district</li>
+        <li><code>/ledger</code> — CRUD farm financial records</li>
+        <li><code>/chat</code> — POST async query → Gemini LLM response</li>
+        <li><code>/analytics</code> — GET aggregated prediction stats</li>
+      </ul>
+      <div style="margin-top:12px;">
+        <span class="tag bg-cyan">FastAPI</span>
+        <span class="tag bg-cyan">Uvicorn</span>
+        <span class="tag bg-cyan">Pydantic v2</span>
+        <span class="tag bg-cyan">python-jose (JWT)</span>
+        <span class="tag bg-cyan">python-multipart</span>
+      </div>
+    </div>
+
+    <!-- L3 Services -->
+    <div class="layer-card">
+      <div class="stripe" style="background: linear-gradient(180deg,#10b981,#8b5cf6);"></div>
+      <div class="layer-num c-green">Layer 3</div>
+      <h3 class="c-green">Business Logic — Services Layer</h3>
+      <p>Encapsulates all domain-specific processing logic. Each service is independently responsible for one functional domain, enabling clean separation of concerns.</p>
+      <ul>
+        <li><strong>crop_service.py</strong> – Loads sklearn pipeline, runs inference, returns top-3 crops with confidence</li>
+        <li><strong>disease_service.py</strong> – Image preprocessing (224×224 resize, normalization) → CNN inference → disease name + treatment advice</li>
+        <li><strong>weather_service.py</strong> – Fetches OpenWeatherMap, parses JSON, returns structured forecast</li>
+        <li><strong>market_service.py</strong> – Queries OGD Mandi API, returns current crop prices</li>
+        <li><strong>chat_service.py</strong> – Builds agricultural context prompts, calls Gemini async, returns multilingual response</li>
+      </ul>
+      <div style="margin-top:12px;">
+        <span class="tag bg-green">scikit-learn</span>
+        <span class="tag bg-green">TensorFlow/Keras</span>
+        <span class="tag bg-green">OpenCV / PIL</span>
+        <span class="tag bg-green">httpx (async)</span>
+      </div>
+    </div>
+
+    <!-- L4 AI/ML -->
+    <div class="layer-card">
+      <div class="stripe" style="background: linear-gradient(180deg,#8b5cf6,#c084fc);"></div>
+      <div class="layer-num c-purple">Layer 4</div>
+      <h3 class="c-purple">AI / ML Core</h3>
+      <p>The intelligence layer consisting of two custom-trained models and one external LLM API, all loaded once at startup via <code>ml_loader.py</code> for optimal performance.</p>
+      <ul>
+        <li><strong>Random Forest Classifier</strong> — Trained on 2,200 crop samples. Input: N, P, K, temperature, humidity, pH, rainfall. Predicts best crop from 22 classes (Accuracy: ~97%)</li>
+        <li><strong>CNN Disease Model</strong> ★ — Deep learning model (Keras/TF) trained on PlantVillage dataset. Classifies 38 plant diseases from leaf images. Model: <em>plant_disease_model_fixed.keras</em></li>
+        <li><strong>Google Gemini LLM</strong> — Provides contextual agricultural advice and translates queries into Tamil, Hindi, Telugu, and English</li>
+      </ul>
+      <div style="margin-top:12px;">
+        <span class="tag bg-purple">TensorFlow 2.x</span>
+        <span class="tag bg-purple">Keras</span>
+        <span class="tag bg-purple">scikit-learn</span>
+        <span class="tag bg-purple">google-generativeai</span>
+        <span class="tag bg-purple">NumPy</span>
+      </div>
+    </div>
+
+    <!-- L5 Data -->
+    <div class="layer-card">
+      <div class="stripe" style="background: linear-gradient(180deg,#f59e0b,#ef4444);"></div>
+      <div class="layer-num c-amber">Layer 5</div>
+      <h3 class="c-amber">Data & External Services</h3>
+      <p>Persistent storage and external API integrations that provide real-world data to the system.</p>
+      <ul>
+        <li><strong>SQLite + SQLAlchemy ORM</strong> – Stores users, crop predictions, ledger entries, and soil sensor readings in <em>cultivex.db</em></li>
+        <li><strong>OpenWeatherMap API</strong> – Retrieves real-time weather data including temperature, humidity, wind speed, and 5-day forecast</li>
+        <li><strong>OGD Mandi API (data.gov.in)</strong> – Fetches live Indian commodity market prices by crop and district/state</li>
+        <li><strong>Google Gemini API</strong> – Cloud-hosted LLM inference for the multilingual chatbot feature, called via official Python SDK</li>
+      </ul>
+      <div style="margin-top:12px;">
+        <span class="tag bg-amber">SQLite 3</span>
+        <span class="tag bg-amber">SQLAlchemy ORM</span>
+        <span class="tag bg-amber">OpenWeatherMap API</span>
+        <span class="tag bg-amber">data.gov.in API</span>
+        <span class="tag bg-amber">Google Cloud AI</span>
+      </div>
+    </div>
+
+    <!-- Frontend-Backend Bridge -->
+    <div class="layer-card">
+      <div class="stripe" style="background: linear-gradient(180deg,#ef4444,#f59e0b);"></div>
+      <div class="layer-num c-red">Cross-Cutting</div>
+      <h3 class="c-red">Security, Config & Deployment</h3>
+      <p>Infrastructure concerns that span all layers, ensuring secure, configurable, and containerized operation.</p>
+      <ul>
+        <li><strong>Authentication</strong> – JWT tokens issued at login, validated on protected endpoints via FastAPI dependency injection</li>
+        <li><strong>CORS Middleware</strong> – FastAPI CORS configured to allow React frontend origin (localhost:5173)</li>
+        <li><strong>Environment Config</strong> – All secrets (API keys, DB path, JWT secret) stored in <code>.env</code> files, loaded via <code>python-dotenv</code></li>
+        <li><strong>Docker Compose</strong> – Multi-service containerization defining backend (port 8000) and frontend (port 5173) services</li>
+        <li><strong>Model Pre-loading</strong> – <code>ml_loader.py</code> loads both ML models at startup to avoid per-request overhead</li>
+      </ul>
+      <div style="margin-top:12px;">
+        <span class="tag bg-red">JWT Auth</span>
+        <span class="tag bg-red">CORS</span>
+        <span class="tag bg-red">Docker Compose</span>
+        <span class="tag bg-red">python-dotenv</span>
+        <span class="tag bg-red">Bcrypt</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 3 – IMAGE UPLOAD DATA FLOW (KEY FEATURE)
+  ══════════════════════════════════════════════ -->
+  <div class="section-title">🔬 Key Feature: Disease Detection — Image Upload Pipeline</div>
+
+  <div class="highlight-box">
+    <h3>📷 Plant Disease Detection — End-to-End Data Flow (Most Important for Conference Paper)</h3>
+    <p style="color:var(--text-muted); font-size:0.875rem; line-height:1.7;">
+      This is the core innovation of Cultivex. A farmer uploads a photo of a diseased plant leaf through the web interface.
+      The system processes it through a CNN model trained on the PlantVillage dataset and returns the disease name,
+      confidence score, and multilingual treatment recommendations — all within seconds.
+    </p>
+
+    <div class="pipeline-steps">
+      <div class="pipeline-step">
+        <div class="ps-num">Step 1</div>
+        <div class="ps-title">📷 User Uploads Image</div>
+        <div class="ps-desc">Farmer selects/drags leaf photo on <em>DiseaseDetect.jsx</em> page. Supports JPG/PNG up to 10MB.</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">Step 2</div>
+        <div class="ps-title">🌐 HTTP POST /disease</div>
+        <div class="ps-desc">Frontend sends <code>multipart/form-data</code> via Axios to FastAPI <code>/api/disease/detect</code></div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">Step 3</div>
+        <div class="ps-title">⚙️ disease_service.py</div>
+        <div class="ps-desc">Image decoded from bytes → Resized to 224×224 → Normalized to [0,1] using PIL/NumPy</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">Step 4</div>
+        <div class="ps-title">🧠 CNN Inference</div>
+        <div class="ps-desc">Preprocessed array fed to <code>plant_disease_model_fixed.keras</code>. Softmax output → 38 class probabilities</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">Step 5</div>
+        <div class="ps-title">📊 Result Extraction</div>
+        <div class="ps-desc">argmax → disease class label + confidence score + treatment database lookup</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">Step 6</div>
+        <div class="ps-title">🌍 Multilingual Output</div>
+        <div class="ps-desc">Gemini API generates treatment advice in farmer's selected language (EN/TA/HI/TE)</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="ps-num">Step 7</div>
+        <div class="ps-title">✅ Display Results</div>
+        <div class="ps-desc">Disease name, confidence %, affected crop, and treatment steps shown on the UI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 4 – DATA FLOW (GENERAL)
+  ══════════════════════════════════════════════ -->
+  <div class="section-title">General Data Flow</div>
+
+  <div class="flow-card">
+    <p style="color:var(--text-muted); font-size:0.875rem; margin-bottom:18px;">
+      All user interactions follow the same request-response cycle through the 5-layer architecture:
+    </p>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="step-icon">👨‍🌾</div>
+        <div class="step-label">FARMER</div>
+        <div class="step-name">User Input</div>
+      </div>
+      <div class="flow-step" style="margin-left:22px;">
+        <div class="step-icon">⚛️</div>
+        <div class="step-label">REACT SPA</div>
+        <div class="step-name">Frontend UI</div>
+      </div>
+      <div class="flow-step" style="margin-left:22px;">
+        <div class="step-icon">🚀</div>
+        <div class="step-label">FASTAPI</div>
+        <div class="step-name">API Gateway</div>
+      </div>
+      <div class="flow-step" style="margin-left:22px;">
+        <div class="step-icon">⚙️</div>
+        <div class="step-label">SERVICES</div>
+        <div class="step-name">Business Logic</div>
+      </div>
+      <div class="flow-step" style="margin-left:22px;">
+        <div class="step-icon">🧠</div>
+        <div class="step-label">AI / ML</div>
+        <div class="step-name">Model Inference</div>
+      </div>
+      <div class="flow-step" style="margin-left:22px;">
+        <div class="step-icon">🗄️</div>
+        <div class="step-label">DATA LAYER</div>
+        <div class="step-name">DB + APIs</div>
+      </div>
+      <div class="flow-step" style="margin-left:22px;">
+        <div class="step-icon">📱</div>
+        <div class="step-label">RESPONSE</div>
+        <div class="step-name">JSON → UI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 5 – TECH STACK TABLE
+  ══════════════════════════════════════════════ -->
+  <div class="section-title">Technology Stack Summary</div>
+
+  <div class="tech-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Technology</th>
+          <th>Purpose</th>
+          <th>Key Libraries / APIs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Frontend SPA</strong></td>
+          <td><span class="tech-badge bg-blue">React 18</span> <span class="tech-badge bg-blue">Vite</span></td>
+          <td>User interface, state management, routing</td>
+          <td>Axios, Zustand, React Router v6, Recharts</td>
+        </tr>
+        <tr>
+          <td><strong>API Gateway</strong></td>
+          <td><span class="tech-badge bg-cyan">FastAPI</span> <span class="tech-badge bg-cyan">Uvicorn</span></td>
+          <td>REST API, authentication, request validation</td>
+          <td>Pydantic v2, python-jose, bcrypt, python-multipart</td>
+        </tr>
+        <tr>
+          <td><strong>Crop ML Model</strong></td>
+          <td><span class="tech-badge bg-green">scikit-learn</span></td>
+          <td>Crop recommendation via Random Forest</td>
+          <td>crop_recommendation_pipeline_v2.pkl, joblib</td>
+        </tr>
+        <tr>
+          <td><strong>Disease ML Model ★</strong></td>
+          <td><span class="tech-badge bg-red">TensorFlow 2.x</span> <span class="tech-badge bg-red">Keras</span></td>
+          <td>CNN-based plant disease classification from leaf images</td>
+          <td>plant_disease_model_fixed.keras, PIL, NumPy, OpenCV</td>
+        </tr>
+        <tr>
+          <td><strong>AI Chatbot</strong></td>
+          <td><span class="tech-badge bg-purple">Google Gemini</span></td>
+          <td>Multilingual agricultural advisory chat</td>
+          <td>google-generativeai SDK, async Python</td>
+        </tr>
+        <tr>
+          <td><strong>Database</strong></td>
+          <td><span class="tech-badge bg-amber">SQLite 3</span></td>
+          <td>Persistent storage for users, predictions, ledger</td>
+          <td>SQLAlchemy ORM, Alembic</td>
+        </tr>
+        <tr>
+          <td><strong>Weather Data</strong></td>
+          <td><span class="tech-badge bg-cyan">OpenWeatherMap</span></td>
+          <td>Real-time and forecast weather information</td>
+          <td>REST API, httpx, JSON parsing</td>
+        </tr>
+        <tr>
+          <td><strong>Market Prices</strong></td>
+          <td><span class="tech-badge bg-amber">OGD India API</span></td>
+          <td>Live mandi (wholesale) commodity prices</td>
+          <td>data.gov.in REST API, httpx</td>
+        </tr>
+        <tr>
+          <td><strong>Containerization</strong></td>
+          <td><span class="tech-badge bg-green">Docker Compose</span></td>
+          <td>Multi-service local & production deployment</td>
+          <td>Dockerfile, docker-compose.yml</td>
+        </tr>
+        <tr>
+          <td><strong>Security</strong></td>
+          <td><span class="tech-badge bg-red">JWT + Bcrypt</span></td>
+          <td>Token-based auth, password hashing</td>
+          <td>python-jose, passlib[bcrypt]</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<footer>
+  <p>Cultivex – AI-Powered Smart Farming System &nbsp;|&nbsp; System Architecture Reference &nbsp;|&nbsp; Conference Paper 2026</p>
+  <p style="margin-top:6px; font-size:0.75rem;">FastAPI + React + TensorFlow + Google Gemini &nbsp;•&nbsp; 5-Layer Architecture &nbsp;•&nbsp; Multi-model AI System</p>
+</footer>
+
+<button class="btn-print" onclick="window.print()">🖨️ Print / Export PDF</button>
+
+</body>
+</html>

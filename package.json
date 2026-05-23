@@ -1,0 +1,15 @@
+{
+  "name": "cultivex",
+  "version": "1.0.0",
+  "description": "Cultivex Smart Farming System",
+  "main": "index.js",
+  "scripts": {
+    "dev": "npm run dev --prefix frontend",
+    "frontend": "npm run dev --prefix frontend",
+    "backend": "cd backend && python -m uvicorn app.main:app --reload",
+    "start": "concurrently \"npm run frontend\" \"npm run backend\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

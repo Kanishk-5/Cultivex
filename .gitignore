@@ -1,0 +1,68 @@
+# ==========================================
+# CULTIVEX GITIGNORE CONFIGURATION
+# ==========================================
+
+# Dependency directories
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vercel/
+.vercel
+
+# Backend / Python virtual environments
+backend/.venv/
+backend/venv/
+backend/env/
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache and temporary files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+.poetry/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# Local Databases (SQLite, etc.)
+backend/cultivex.db
+backend/cultivex.db-journal
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Environment/Secrets (CRITICAL!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+backend/.env.local
+frontend/.env
+frontend/.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
