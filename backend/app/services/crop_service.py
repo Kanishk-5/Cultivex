@@ -281,35 +281,6 @@ def get_why_selected(crop_name: str, inputs: list, lang: str = "en") -> str:
     sep = {"en": " and ", "ta": " மற்றும் ", "hi": " और ", "te": " మరియు "}.get(lang, " & ")
     return f"{sep.join(parts)} {match_word}"
 
-from fastapi import HTTPException
-
-# Validation Ranges
-RANGES = {
-    'N': (0, 140), 'P': (5, 145), 'K': (5, 205),
-    'temperature': (8, 44), 'humidity': (14, 100),
-    'ph': (3.5, 10), 'rainfall': (20, 300)
-}
-
-# Feature Importances
-IMPORTANCES = {
-    'rainfall': 0.227, 'humidity': 0.211, 'K': 0.181, 
-    'P': 0.144, 'N': 0.109, 'temperature': 0.076, 'ph': 0.052
-}
-
-# Ideal values for "why_selected" reasoning
-CROP_IDEALS = {
-    'apple': [20,134,199,22,92,5.9,112], 'banana': [100,82,50,27,80,6.0,104],
-    'blackgram': [40,67,19,29,65,7.0,67], 'chickpea': [40,67,80,17,16,7.4,79],
-    'coconut': [21,16,30,27,94,5.8,175], 'coffee': [101,28,30,25,58,6.5,158],
-    'cotton': [120,40,20,24,82,6.5,80], 'grapes': [23,132,200,24,82,6.0,69],
-    'jute': [80,40,40,25,80,6.5,175], 'kidneybeans': [20,67,20,20,21,5.7,105],
-    'lentil': [18,68,19,24,64,6.9,45], 'maize': [80,48,50,22,65,6.5,60],
-    'mango': [20,27,30,31,50,6.0,94], 'mothbeans': [21,48,20,28,54,7.0,51],
-    'mungbean': [20,40,20,28,85,6.5,48], 'muskmelon': [100,17,50,29,92,6.5,25],
-    'orange': [20,16,10,22,92,7.0,110], 'papaya': [50,59,50,34,92,6.5,143],
-    'pigeonpeas': [20,67,20,28,49,6.0,149], 'pomegranate': [18,18,41,22,90,6.0,107],
-    'rice': [90,42,43,21,82,6.5,203], 'watermelon': [99,59,50,25,85,6.5,51]
-}
 
 def predict_crop(model, label_map: dict, data, lang: str = "en") -> Dict[str, Any]:
     inputs = [data.N, data.P, data.K, data.temperature, data.humidity, data.ph, data.rainfall]
